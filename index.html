@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c50">
+<title>اللوح · استظهار برواية ورش</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="warsh.10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+
+<!-- ============ HOME: choose a surah ============ -->
+<main id="home" class="screen on">
+  <header class="hero">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">ل</span>
+      <div>
+        <h1>اللوح</h1>
+        <p>استظهر حفظك برواية ورش، كلمةً كلمة</p>
+      </div>
+    </div>
+    <button class="ico" id="openSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+
+  <section class="resume" id="resume" hidden></section>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="ابحث عن سورة بالاسم أو الرقم" autocomplete="off">
+  </div>
+  <ul class="suras" id="suras"><li class="loading" id="loading">جارٍ تحميل المصحف…</li></ul>
+  <p class="src">النص من مصحف مجمع الملك فهد لرواية ورش عن نافع من طريق الأزرق، على العدّ المدني الأخير.</p>
+</main>
+
+<!-- ============ RECITE ============ -->
+<main id="rec" class="screen">
+  <header class="top">
+    <button class="ico" id="back" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="tt">
+      <b id="tName">—</b>
+      <span id="tSub">—</span>
+    </div>
+    <button class="ico" id="peekAll" aria-label="اعرض النص"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </header>
+  <div class="prog"><i id="progBar"></i></div>
+
+  <section class="sheet-wrap">
+    <article class="mushaf" id="mushaf">
+      <div class="frame">
+        <div class="surah-band" id="band"></div>
+        <div class="q" id="text" aria-live="polite"></div>
+      </div>
+    </article>
+  </section>
+
+  <div class="toast" id="toast" role="alert"></div>
+
+  <footer class="dock">
+    <div class="heard" id="heard"><span class="lv" id="lv"></span><span id="heardTx">اضغط على الميكروفون وابدأ التلاوة</span></div>
+    <div class="ctrls">
+      <button class="pill" id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg><span>تلميح</span></button>
+      <button class="mic" id="mic" aria-label="الميكروفون"><span class="ring"></span><span class="ring r2"></span>
+        <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="pill" id="again"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>من الأول</span></button>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ RANGE SHEET ============ -->
+<div class="scrim" id="scrim"></div>
+<section class="bsheet" id="rangeSheet" aria-modal="true" role="dialog">
+  <div class="grab"></div>
+  <h2 id="rsName">—</h2>
+  <p class="muted" id="rsInfo">—</p>
+  <div class="steps">
+    <div class="step"><label>من الآية</label><div class="stp"><button data-d="from:-1">−</button><output id="from">١</output><button data-d="from:1">+</button></div></div>
+    <div class="step"><label>إلى الآية</label><div class="stp"><button data-d="to:-1">−</button><output id="to">٧</output><button data-d="to:1">+</button></div></div>
+  </div>
+  <div class="chips" id="quick"></div>
+  <button class="cta" id="go">ابدأ الاستظهار</button>
+</section>
+
+<!-- ============ SETTINGS SHEET ============ -->
+<section class="bsheet" id="setSheet" aria-modal="true" role="dialog">
+  <div class="grab"></div>
+  <h2>الإعدادات</h2>
+  <div class="opt"><label>دقة التصحيح</label>
+    <div class="seg" data-k="strict"><button data-v="easy">متساهل</button><button data-v="mid">متوسط</button><button data-v="hard">صارم</button></div>
+    <p class="muted small">المتوسط موصى به. الصارم يوقفك على أدنى اختلاف في الحروف، لكنه يتأثر أكثر بأخطاء التعرف الصوتي.</p></div>
+  <div class="opt"><label>لهجة التعرف الصوتي</label>
+    <div class="seg" data-k="lang"><button data-v="ar-SA">فصحى (السعودية)</button><button data-v="ar-MA">المغرب</button><button data-v="ar-EG">مصر</button></div></div>
+  <div class="opt"><label>تنبيه صوتي واهتزاز عند الخطأ</label>
+    <div class="seg" data-k="snd"><button data-v="1">مفعّل</button><button data-v="0">مغلق</button></div></div>
+  <div class="opt"><label>مواضع الكلمات المخفية</label>
+    <div class="seg" data-k="slots"><button data-v="1">أظهر أماكنها</button><button data-v="0">أخفِها تمامًا</button></div></div>
+  <details class="opt"><summary>تجربة بالكتابة (بدون ميكروفون)</summary>
+    <form id="typed" class="typed"><input id="tin" placeholder="مثال: الحمد لله رب العالمين" autocomplete="off"><button class="pill">أرسل</button></form></details>
+  <p class="muted small" id="diag"></p>
+  <button class="cta ghost" id="closeSet">تم</button>
+</section>
+
+<!-- ============ DONE SHEET ============ -->
+<section class="bsheet" id="doneSheet" aria-modal="true" role="dialog">
+  <div class="grab"></div>
+  <div class="medal" id="medal"></div>
+  <h2 id="dTitle">—</h2>
+  <p class="muted" id="dSub">—</p>
+  <ul class="mist" id="dList"></ul>
+  <div class="row2"><button class="cta" id="dAgain">أعد المقطع</button><button class="cta ghost" id="dNext">المقطع التالي</button></div>
+</section>
+
+<script src="match.js?v=2"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
