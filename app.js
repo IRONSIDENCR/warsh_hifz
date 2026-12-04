@@ -22,7 +22,10 @@ function words(s, a) {
   const parts = Q[s-1].a[a-1].split(/[  ]+/).filter(Boolean);
   let num = '';
   if (/^[٠-٩]+$/.test(parts[parts.length-1])) num = parts.pop();
-  const r = { disp:parts, norm:parts.map(M.norm), num };
+  // waqf segments: a new segment starts after every word that carries a stop sign (ۖ)
+  const segs = [0];
+  parts.forEach((w, k) => { if (/[\u06D6-\u06DB]/.test(w) && k + 1 < parts.length) segs.push(k + 1); });
+  const r = { disp:parts, norm:parts.map(M.norm), num, segs };
   cache.set(k, r); return r;
 }
 async function load() {
@@ -195,14 +198,17 @@ function completeAyah() {
   curEl().scrollIntoView({ block:'nearest', behavior:'smooth' });
 }
 function mistake(err) {
-  const a = R.cur;
+  const a = R.cur, W = words(R.sura, a);
   R.errs[a] = (R.errs[a] || 0) + 1;
-  R.bad = err.at; R.pos = 0; R.prev = 0; R.peek = -1;
+  // go back only to the last waqf before the mistake, not to the start of the ayah
+  let back = 0; for (const sg of W.segs) if (sg <= err.at) back = sg;
+  R.bad = err.at; R.pos = back; R.prev = 0; R.peek = -1;
   paint(); progress();
-  toast('err', `توقف عند الكلمة ${AR(err.at + 1)}. أعد الآية ${AR(a)} من أولها`, 'سمعتُ: «' + err.raw + '»');
+  const where = back > 0 ? `أعد من بعد «${W.disp[back - 1].replace(/[\u06D6-\u06ED]/g, '')}»` : `أعد الآية ${a} من أولها`;
+  toast('err', `توقف عند الكلمة ${err.at + 1}. ${where}`, 'سمعتُ: «' + err.raw + '»');
   beep('err');
   const m = $('mushaf'); m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake');
-  setTimeout(() => { if (R && R.bad === err.at && R.pos === 0) { R.bad = -1; paint(); } }, 1600);
+  setTimeout(() => { if (R && R.bad === err.at && R.pos === back) { R.bad = -1; paint(); } }, 1600);
   if (want) restartRec();
 }
 function finish() {
@@ -236,21 +242,28 @@ let cursor = 0;
 function advance(all, finN, stableN, startAt) {
   if (!R || !R.active) return;
   if (startAt !== undefined) cursor = startAt;
-  const opt = STRICT[P.set.strict];
   while (R.active && cursor < stableN) {
-    const E = words(R.sura, R.cur).norm;
+    const W = words(R.sura, R.cur), E = W.norm;
+    const opt = { ...STRICT[P.set.strict], segs:W.segs };
     const r = M.consume(E, R.pos, all.slice(cursor, stableN), opt);
     cursor += r.used; setPos(r.pos);
     if (r.error) {
-      const at = cursor; // offending token index
-      if (at < finN || P.set.strict !== 'easy' || stableN - at >= 2) { mistake({ at:r.error.at, raw:rawWord(all, at) }); cursor = all.length; return; }
-      break;
+      const at = cursor; // index of the word that did not match
+      // grace: if the very next word is the right one, the reciter corrected himself
+      if (at + 1 < stableN) {
+        const nx = all[at + 1], nx2 = all[at + 2] || '';
+        if (M.same(nx, E[R.pos], opt.thr) || (at + 2 < stableN && M.same(nx + nx2, E[R.pos], opt.thr))) { cursor = at + 1; continue; }
+        mistake({ at:r.error.at, raw:rawWord(all, at) }); cursor = all.length; return;
+      }
+      if (at < finN) { mistake({ at:r.error.at, raw:rawWord(all, at) }); cursor = all.length; return; } // he paused on the wrong word
+      break; // wait for the next word before judging
     }
     if (r.done) { completeAyah(); continue; }
     break;
   }
   if (R.active) {
-    const pr = M.consume(words(R.sura, R.cur).norm, R.pos, all.slice(cursor), opt);
+    const W = words(R.sura, R.cur);
+    const pr = M.consume(W.norm, R.pos, all.slice(cursor), { ...STRICT[P.set.strict], segs:W.segs });
     setPreview(pr.pos);
   }
 }
@@ -389,5 +402,5 @@ $('install').onclick = async () => {
   if (deferred) { deferred.prompt(); const r = await deferred.userChoice; deferred = null; if (r.outcome === 'accepted') $('install').hidden = true; }
   else if (isIOS) { $('openSet').click(); }
 };
-window.__lawh = { advance:(t) => { const k = M.tokenize(t); rawTokens = t.split(/\s+/); advance(k, k.length, k.length, 0); }, state:() => R };
+window.__lawh = { advance:(t) => { const k = M.tokenize(t); rawTokens = t.split(/\s+/); advance(k, k.length, k.length, 0); }, state:() => R, words };
 })();

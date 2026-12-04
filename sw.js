@@ -1,6 +1,6 @@
 // Offline cache: the app and the whole Warsh text work without internet (speech recognition still needs it).
-const V = 'lawh-v4';
-const FILES = ['./', 'index.html', 'style.css?v=4', 'app.js?v=4', 'match.js?v=4', 'warsh.json', 'warsh.10.woff2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const V = 'lawh-v5';
+const FILES = ['./', 'index.html', 'style.css?v=5', 'app.js?v=5', 'match.js?v=5', 'warsh.json', 'warsh.10.woff2', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

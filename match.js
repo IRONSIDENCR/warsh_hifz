@@ -52,7 +52,11 @@
       if (pos > 0 && same(t, E[pos - 1], thr)) { i++; continue; }
       if (lenient && pos + 1 < E.length && E[pos].length <= 2 && same(t, E[pos + 1], thr)) { pos += 2; i++; continue; }
       if (pos === 0 && PRE.has(t)) { i++; continue; }
-      if (pos > 1 && same(t, E[0], thr)) { pos = 1; i++; continue; } // reciter restarted the ayah himself
+      { // reciter went back to the start of the ayah or of a waqf segment himself
+        const segs = opt.segs || [0]; let back = -1;
+        for (const sg of segs) if (sg < pos - 1 && same(t, E[sg], thr)) back = sg;
+        if (back >= 0) { pos = back + 1; i++; continue; }
+      }
       return { pos, used: i, error: { at: pos, heard: t }, done: false };
     }
     return { pos, used: i, error: null, done: pos >= E.length };
