@@ -9,7 +9,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="warsh.10.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="اللوح">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -17,7 +23,7 @@
 <main id="home" class="screen on">
   <header class="hero">
     <div class="brand">
-      <span class="logo" aria-hidden="true">ل</span>
+      <img class="logo" src="icons/icon-192.png" alt="">
       <div>
         <h1>اللوح</h1>
         <p>استظهر حفظك برواية ورش، كلمةً كلمة</p>
@@ -26,6 +32,7 @@
     <button class="ico" id="openSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
 
+  <button class="install" id="install" hidden><img src="icons/icon-192.png" alt=""><span><b>ثبّت «اللوح» في هاتفك</b><small id="instSub">يفتح كتطبيق، ونص المصحف يعمل بلا إنترنت</small></span><i>تثبيت</i></button>
   <section class="resume" id="resume" hidden></section>
 
   <div class="search">
@@ -100,6 +107,7 @@
   <details class="opt"><summary>تجربة بالكتابة (بدون ميكروفون)</summary>
     <form id="typed" class="typed"><input id="tin" placeholder="مثال: الحمد لله رب العالمين" autocomplete="off"><button class="pill">أرسل</button></form></details>
   <p class="muted small" id="diag"></p>
+  <div class="opt" id="iosHelp" hidden><label>التثبيت على الآيفون</label><p class="muted small">افتح الموقع في Safari، اضغط زر المشاركة (المربع والسهم) ثم «إضافة إلى الشاشة الرئيسية».</p></div>
   <button class="cta ghost" id="closeSet">تم</button>
 </section>
 
@@ -113,7 +121,7 @@
   <div class="row2"><button class="cta" id="dAgain">أعد المقطع</button><button class="cta ghost" id="dNext">المقطع التالي</button></div>
 </section>
 
-<script src="match.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="match.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

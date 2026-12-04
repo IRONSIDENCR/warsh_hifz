@@ -354,5 +354,18 @@ function toast(kind, msg, sub) {
 }
 
 paintSet(); load();
+
+// ---------- install as an app ----------
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+let deferred = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!standalone) $('install').hidden = false; });
+window.addEventListener('appinstalled', () => { $('install').hidden = true; toast('ok', 'تم تثبيت «اللوح» في هاتفك'); });
+if (isIOS && !standalone) { $('install').hidden = false; $('instSub').textContent = 'من Safari: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»'; $('iosHelp').hidden = false; }
+$('install').onclick = async () => {
+  if (deferred) { deferred.prompt(); const r = await deferred.userChoice; deferred = null; if (r.outcome === 'accepted') $('install').hidden = true; }
+  else if (isIOS) { $('openSet').click(); }
+};
 window.__lawh = { advance:(t) => { const k = M.tokenize(t); rawTokens = t.split(/\s+/); advance(k, k.length, k.length, 0); }, state:() => R };
 })();
