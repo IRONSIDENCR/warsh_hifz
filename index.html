@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f5c50">
-<title>اللوح · استظهار برواية ورش</title>
+<title>لوح · استظهار برواية ورش</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
@@ -13,9 +13,9 @@
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="اللوح">
+<meta name="apple-mobile-web-app-title" content="لوح">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -25,14 +25,14 @@
     <div class="brand">
       <img class="logo" src="icons/icon-192.png" alt="">
       <div>
-        <h1>اللوح</h1>
+        <h1>لوح</h1>
         <p>استظهر حفظك برواية ورش، كلمةً كلمة</p>
       </div>
     </div>
     <button class="ico" id="openSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
 
-  <button class="install" id="install" hidden><img src="icons/icon-192.png" alt=""><span><b>ثبّت «اللوح» في هاتفك</b><small id="instSub">يفتح كتطبيق، ونص المصحف يعمل بلا إنترنت</small></span><i>تثبيت</i></button>
+  <button class="install" id="install" hidden><img src="icons/icon-192.png" alt=""><span><b>ثبّت «لوح» في هاتفك</b><small id="instSub">يفتح كتطبيق، ونص المصحف يعمل بلا إنترنت</small></span><i>تثبيت</i></button>
   <section class="resume" id="resume" hidden></section>
 
   <div class="search">
@@ -84,8 +84,8 @@
   <h2 id="rsName">—</h2>
   <p class="muted" id="rsInfo">—</p>
   <div class="steps">
-    <div class="step"><label>من الآية</label><div class="stp"><button data-d="from:-1">−</button><output id="from">١</output><button data-d="from:1">+</button></div></div>
-    <div class="step"><label>إلى الآية</label><div class="stp"><button data-d="to:-1">−</button><output id="to">٧</output><button data-d="to:1">+</button></div></div>
+    <div class="step"><label>من الآية</label><div class="stp"><button data-d="from:-1">−</button><input id="from" type="number" inputmode="numeric" min="1" value="1" aria-label="من الآية"><button data-d="from:1">+</button></div></div>
+    <div class="step"><label>إلى الآية</label><div class="stp"><button data-d="to:-1">−</button><input id="to" type="number" inputmode="numeric" min="1" value="7" aria-label="إلى الآية"><button data-d="to:1">+</button></div></div>
   </div>
   <div class="chips" id="quick"></div>
   <button class="cta" id="go">ابدأ الاستظهار</button>
@@ -121,7 +121,7 @@
   <div class="row2"><button class="cta" id="dAgain">أعد المقطع</button><button class="cta ghost" id="dNext">المقطع التالي</button></div>
 </section>
 
-<script src="match.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="match.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
-// اللوح: Warsh recitation checker. Word-by-word reveal, stop on the first wrong word.
+// لوح: Warsh recitation checker. Word-by-word reveal, stop on the first wrong word.
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
 const M = window.Matcher;
-const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const AR = n => String(n);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STRICT = { easy:{thr:.6,lenient:true}, mid:{thr:.7,lenient:true}, hard:{thr:.82,lenient:false} };
 
@@ -73,25 +73,47 @@ function openRange(s) {
   $('rsName').textContent = 'سورة ' + Q[s-1].n.trim();
   $('rsInfo').textContent = AR(n) + ' آية • اختر المقطع الذي تريد استظهاره';
   const opts = [['السورة كاملة', 1, n]];
-  if (n > 5) opts.push(['أول ٥ آيات', 1, 5]);
-  if (n > 10) opts.push(['أول ١٠ آيات', 1, 10]);
-  if (n > 20) opts.push(['آخر ١٠ آيات', n - 9, n]);
+  if (n > 5) opts.push(['أول 5 آيات', 1, 5]);
+  if (n > 10) opts.push(['أول 10 آيات', 1, 10]);
+  if (n > 20) opts.push(['آخر 10 آيات', n - 9, n]);
   $('quick').innerHTML = opts.map(([t, a, b]) => `<button data-a="${a}" data-b="${b}">${t}</button>`).join('');
   paintRange(); sheet('rangeSheet');
 }
 function paintRange() {
-  $('from').textContent = AR(RS.from); $('to').textContent = AR(RS.to);
+  if (document.activeElement !== $('from')) $('from').value = RS.from; if (document.activeElement !== $('to')) $('to').value = RS.to;
   for (const b of $('quick').children) b.classList.toggle('on', +b.dataset.a === RS.from && +b.dataset.b === RS.to);
 }
 $('quick').onclick = e => { const b = e.target.closest('button'); if (!b) return; RS.from = +b.dataset.a; RS.to = +b.dataset.b; paintRange(); };
-document.querySelectorAll('.stp button').forEach(b => b.onclick = () => {
-  const [k, d] = b.dataset.d.split(':'); const n = Q[RS.sura-1].a.length;
-  RS[k] = Math.min(n, Math.max(1, RS[k] + +d));
+function stepRange(k, d) {
+  const n = Q[RS.sura-1].a.length;
+  RS[k] = Math.min(n, Math.max(1, RS[k] + d));
   if (k === 'from' && RS.to < RS.from) RS.to = RS.from;
   if (k === 'to' && RS.from > RS.to) RS.from = RS.to;
   paintRange();
+}
+// tap = one step; press and hold = keeps stepping, faster and faster
+document.querySelectorAll('.stp button').forEach(b => {
+  const [k, d] = b.dataset.d.split(':'); let t = 0, n = 0;
+  const stop = () => { clearTimeout(t); t = 0; };
+  const tick = () => { n++; stepRange(k, +d * (n > 40 ? 10 : n > 15 ? 5 : 1)); t = setTimeout(tick, Math.max(45, 200 - n * 25)); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); stop(); n = 0; stepRange(k, +d); t = setTimeout(tick, 420); });
+  ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', e => { if (e.detail === 0) stepRange(k, +d); }); // keyboard
 });
-$('go').onclick = () => { sheet(null); startRecite(RS.sura, RS.from, RS.to); };
+// type a number directly
+['from', 'to'].forEach(k => {
+  const el = $(k);
+  el.addEventListener('focus', () => el.select());
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
+  el.addEventListener('change', () => {
+    const n = Q[RS.sura-1].a.length, v = parseInt(String(el.value).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)), 10);
+    if (!isNaN(v)) { RS[k] = Math.min(n, Math.max(1, v)); if (k === 'from' && RS.to < RS.from) RS.to = RS.from; if (k === 'to' && RS.from > RS.to) RS.from = RS.to; }
+    el.value = RS[k]; paintRange();
+  });
+  el.addEventListener('blur', () => { el.value = RS[k]; paintRange(); });
+});
+$('go').onclick = () => { document.activeElement && document.activeElement.blur(); sheet(null); startRecite(RS.sura, RS.from, RS.to); };
 
 // settings
 function paintSet() {
@@ -155,7 +177,7 @@ function progress() {
   $('progBar').style.width = pct.toFixed(1) + '%';
   const e = Object.values(R.errs).reduce((x, y) => x + y, 0);
   $('tSub').textContent = R.cur <= R.to
-    ? `الآية ${AR(R.cur)} من ${AR(R.from)}–${AR(R.to)}${e ? ' • الأخطاء ' + AR(e) : ''}`
+    ? `الآية ${R.cur}${R.from !== R.to ? ` • المقطع ${R.from} إلى ${R.to}` : ''}${e ? ' • الأخطاء ' + e : ''}`
     : 'تمّ المقطع';
 }
 function setPos(p) { if (p !== R.pos) { R.pos = p; R.prev = 0; R.peek = -1; R.bad = -1; paint(); progress(); } }
@@ -188,7 +210,7 @@ function finish() {
   P.last.done = true; save();
   const bad = Object.entries(R.errs).filter(([, n]) => n > 0);
   const total = R.to - R.from + 1, clean = total - bad.length;
-  $('medal').textContent = AR(Math.round(clean / total * 100)) + '٪';
+  $('medal').textContent = Math.round(clean / total * 100) + '%';
   $('dTitle').textContent = bad.length ? 'أتممت المقطع' : 'ما شاء الله، بلا خطأ';
   $('dSub').textContent = `${AR(clean)} من ${AR(total)} آيات استظهرتها من أول مرة${R.hints ? ' • ' + AR(R.hints) + ' تلميح' : ''}`;
   $('dList').innerHTML = bad.map(([a, n]) => `<li><span>الآية ${AR(a)} • ${AR(n)} ${n > 2 && n < 11 ? 'أخطاء' : 'خطأ'}</span><button data-a="${a}">أعدها</button></li>`).join('');
@@ -361,7 +383,7 @@ const standalone = matchMedia('(display-mode: standalone)').matches || navigator
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 let deferred = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!standalone) $('install').hidden = false; });
-window.addEventListener('appinstalled', () => { $('install').hidden = true; toast('ok', 'تم تثبيت «اللوح» في هاتفك'); });
+window.addEventListener('appinstalled', () => { $('install').hidden = true; toast('ok', 'تم تثبيت «لوح» في هاتفك'); });
 if (isIOS && !standalone) { $('install').hidden = false; $('instSub').textContent = 'من Safari: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»'; $('iosHelp').hidden = false; }
 $('install').onclick = async () => {
   if (deferred) { deferred.prompt(); const r = await deferred.userChoice; deferred = null; if (r.outcome === 'accepted') $('install').hidden = true; }
